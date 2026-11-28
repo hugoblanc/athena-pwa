@@ -73,7 +73,6 @@ async function loadComments(internalId: number): Promise<IdeaComment[]> {
   }
 }
 
-
 export async function generateMetadata({
   params,
 }: {
@@ -151,7 +150,8 @@ export default async function ContentDetailPage({
 
         <h1
           dir="auto"
-          className="mt-3 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]">
+          className="mt-3 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]"
+        >
           {content.title}
         </h1>
 
@@ -165,19 +165,19 @@ export default async function ContentDetailPage({
             />
             <span className="font-medium text-text">{sourceTitle}</span>
           </span>
-          {content.publishedAt && (
-            <>
-              <span aria-hidden>·</span>
-              <time dir="auto" dateTime={content.publishedAt}>
-                {formatDate(content.publishedAt)}
-              </time>
-            </>
-          )}
-          {minutes && (
-            <>
-              <span aria-hidden>·</span>
-              <span dir="auto">{minutes}</span>
-            </>
+          {/* Date et temps de lecture groupés : le seul retour à la ligne
+              possible est après le média (distinct par son logo, sans
+              séparateur), donc jamais de « · » orphelin en bout de ligne. */}
+          {(content.publishedAt || minutes) && (
+            <span className="flex items-center gap-x-2.5">
+              {content.publishedAt && (
+                <time dir="auto" dateTime={content.publishedAt}>
+                  {formatDate(content.publishedAt)}
+                </time>
+              )}
+              {content.publishedAt && minutes && <span aria-hidden>·</span>}
+              {minutes && <span dir="auto">{minutes}</span>}
+            </span>
           )}
         </div>
       </header>
@@ -276,10 +276,16 @@ export default async function ContentDetailPage({
       </Suspense>
 
       {/* Fil de commentaires (communautaire) — lecture publique, écriture gatée. */}
-      <ContentCommentSection contentId={content.id} initialComments={initialComments} />
+      <ContentCommentSection
+        contentId={content.id}
+        initialComments={initialComments}
+      />
 
       {/* Opt-in notif après ~12 s de lecture (non bloquant). */}
-      <NotifyOptInSheet mediaTitle={sourceTitle} mediaKey={content.metaMedia?.key ?? key} />
+      <NotifyOptInSheet
+        mediaTitle={sourceTitle}
+        mediaKey={content.metaMedia?.key ?? key}
+      />
     </article>
   );
 }

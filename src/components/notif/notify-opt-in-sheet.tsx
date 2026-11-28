@@ -104,7 +104,7 @@ export function NotifyOptInSheet({
     try {
       // déclenche la demande de permission (geste user) + suit le média lu si connu
       if (mediaKey) await enableAndFollow(mediaKey);
-      else await subscribeToPush();
+      else await subscribeToPush({ global: true });
       setPhase("done");
     } catch (err) {
       // Échec déjà tracé (`notif_enable_failed`) par la couche push.

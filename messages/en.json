@@ -103,5 +103,8 @@
     "title": "More from {media}",
     "titleNoMedia": "Read next",
     "seeFeed": "See the whole feed"
+  },
+  "podcast": {
+    "tapToPlay": "Press play to listen to this podcast."
   }
 }

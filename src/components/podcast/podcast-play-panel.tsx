@@ -1,6 +1,7 @@
 "use client";
 
 import { Music, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   PLAYBACK_RATES,
   formatTime,
@@ -19,6 +20,7 @@ import type { Podcast } from "@/lib/api/types";
  * autre piste joue, propose « Lire ce podcast » (remplace la piste).
  */
 export function PodcastPlayPanel({ podcast }: { podcast: Podcast }) {
+  const t = useTranslations("podcast");
   const content = podcast.content;
   const title = content?.title ?? "Podcast Athena";
   const source = content?.meta_media?.title ?? "Athena";
@@ -89,8 +91,9 @@ export function PodcastPlayPanel({ podcast }: { podcast: Podcast }) {
       <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start">
         <Cover artwork={artwork} />
 
-        <div className="min-w-0 flex-1 text-center lg:pt-1 lg:text-left">
+        <div className="min-w-0 flex-1 text-center lg:pt-1 lg:text-start">
           <h2
+            dir="auto"
             className="font-display text-[20px] font-extrabold leading-tight tracking-[-0.015em]"
             aria-live="polite"
           >
@@ -105,11 +108,11 @@ export function PodcastPlayPanel({ podcast }: { podcast: Podcast }) {
                 className="size-[18px] rounded-full object-cover"
               />
             )}
-            <span>{source}</span>
+            <span dir="auto">{source}</span>
             {podcast.duration ? (
               <>
                 <span aria-hidden>·</span>
-                <span>{formatDuration(podcast.duration)}</span>
+                <span dir="auto">{formatDuration(podcast.duration)}</span>
               </>
             ) : null}
           </div>
@@ -189,7 +192,7 @@ export function PodcastPlayPanel({ podcast }: { podcast: Podcast }) {
 
       {!isCurrent && (
         <p className="mt-3 text-center text-xs text-text-dim">
-          Appuyez sur lecture pour écouter ce podcast.
+          {t("tapToPlay")}
         </p>
       )}
     </div>

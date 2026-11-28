@@ -158,7 +158,7 @@ export function OnboardingOverlay() {
                 aria-label="Slide précédent"
                 className="shrink-0"
               >
-                <ChevronLeft />
+                <ChevronLeft className="rtl:-scale-x-100" />
               </Button>
             ) : null}
             {isLast ? (
@@ -168,7 +168,7 @@ export function OnboardingOverlay() {
             ) : (
               <Button onClick={next} className="flex-1">
                 Suivant
-                <ChevronRight />
+                <ChevronRight className="rtl:-scale-x-100" />
               </Button>
             )}
           </div>

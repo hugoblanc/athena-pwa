@@ -110,7 +110,17 @@ function reportFailure(err: unknown): never {
   throw failure;
 }
 
-async function doSubscribe(): Promise<PushSubscription> {
+/** Options d'abonnement. */
+export interface SubscribeOptions {
+  /**
+   * Recevoir les nouveaux contenus de TOUS les médias (interrupteur des
+   * réglages, opt-in sans média). Absent = l'API garde la valeur existante :
+   * le bouton Suivre réabonne sans ce champ et ne retire donc pas le global.
+   */
+  global?: boolean;
+}
+
+async function doSubscribe({ global }: SubscribeOptions): Promise<PushSubscription> {
   if (!isPushSupported()) throw new PushEnableError("unsupported");
   if (!VAPID_PUBLIC_KEY) throw new PushEnableError("no_vapid");
 
@@ -131,7 +141,12 @@ async function doSubscribe(): Promise<PushSubscription> {
       }))
     );
   });
-  await step("server_error", () => pushPost("/push/subscribe", sub.toJSON()));
+  await step("server_error", () =>
+    pushPost("/push/subscribe", {
+      ...sub.toJSON(),
+      ...(global ? { global: true } : {}),
+    }),
+  );
   return sub;
 }
 
@@ -140,9 +155,11 @@ async function doSubscribe(): Promise<PushSubscription> {
  * puis l'enregistre côté serveur (lié au user Firebase). Renvoie la subscription.
  * Lève une `PushEnableError` (déjà tracée `notif_enable_failed`) en cas d'échec.
  */
-export async function subscribeToPush(): Promise<PushSubscription> {
+export async function subscribeToPush(
+  options: SubscribeOptions = {},
+): Promise<PushSubscription> {
   try {
-    const sub = await doSubscribe();
+    const sub = await doSubscribe(options);
     trackFeature("notif_enable");
     return sub;
   } catch (err) {

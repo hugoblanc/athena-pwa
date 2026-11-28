@@ -48,13 +48,13 @@ function NavLink({
         aria-hidden
         className={cn(
           "flex items-center gap-2 rounded-[var(--radius)] border border-border bg-surface px-3.5 py-3 opacity-40",
-          dir === "next" && "flex-row-reverse text-right",
+          dir === "next" && "flex-row-reverse text-end",
         )}
       >
         {dir === "prev" ? (
-          <ChevronLeft className="size-5 shrink-0 text-text-faint" />
+          <ChevronLeft className="size-5 shrink-0 rtl:-scale-x-100 text-text-faint" />
         ) : (
-          <ChevronRight className="size-5 shrink-0 text-text-faint" />
+          <ChevronRight className="size-5 shrink-0 rtl:-scale-x-100 text-text-faint" />
         )}
         <div className="min-w-0">
           <div className="text-[11px] font-bold uppercase tracking-[0.07em] text-text-faint">
@@ -72,19 +72,23 @@ function NavLink({
       aria-label={`${dir === "prev" ? "Podcast précédent" : "Podcast suivant"} : ${target.title}`}
       className={cn(
         "group flex items-center gap-2 rounded-[var(--radius)] border border-border bg-surface px-3.5 py-3 shadow-elev-1 transition-[border-color] hover:border-primary",
-        dir === "next" && "flex-row-reverse text-right",
+        dir === "next" && "flex-row-reverse text-end",
       )}
     >
       {dir === "prev" ? (
-        <ChevronLeft className="size-5 shrink-0 text-text-dim group-hover:text-primary" />
+        <ChevronLeft className="size-5 shrink-0 rtl:-scale-x-100 text-text-dim group-hover:text-primary" />
       ) : (
-        <ChevronRight className="size-5 shrink-0 text-text-dim group-hover:text-primary" />
+        <ChevronRight className="size-5 shrink-0 rtl:-scale-x-100 text-text-dim group-hover:text-primary" />
       )}
       <div className="min-w-0">
         <div className="text-[11px] font-bold uppercase tracking-[0.07em] text-text-faint">
           {label}
         </div>
-        <div className="truncate font-display text-sm font-bold">
+        <div
+          lang="fr"
+          dir="ltr"
+          className="truncate font-display text-sm font-bold rtl:text-right"
+        >
           {target.title}
         </div>
       </div>

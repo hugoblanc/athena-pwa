@@ -67,7 +67,7 @@ export function NotificationsSettings() {
     setFailed(false);
     setEnabled(next); // optimiste
     try {
-      if (next) await subscribeToPush();
+      if (next) await subscribeToPush({ global: true });
       else await unsubscribeFromPush();
     } catch (err) {
       setEnabled(!next); // rollback (permission refusée / échec réseau)
