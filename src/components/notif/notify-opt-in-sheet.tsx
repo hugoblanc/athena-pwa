@@ -3,11 +3,14 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { BellRing, X } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button, IconButton } from "@/components/ui/button";
 import {
   enableAndFollow,
   isPushSupported,
+  PushEnableError,
+  type PushFailureReason,
   subscribeToPush,
 } from "@/lib/api/push";
 import { cn } from "@/lib/cn";
@@ -56,7 +59,7 @@ function shouldConsider(): boolean {
   return p === "default";
 }
 
-type Phase = "intro" | "ios-install" | "done";
+type Phase = "intro" | "ios-install" | "done" | "error";
 
 /**
  * Fenêtre d'opt-in notifications, déclenchée après ~12 s de lecture (pas à
@@ -78,15 +81,17 @@ export function NotifyOptInSheet({
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("intro");
   const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<PushFailureReason | null>(null);
+  const t = useTranslations("notif");
 
   useEffect(() => {
     if (!shouldConsider()) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       // iOS non installé → variante install ; sinon intro classique.
       setPhase(isIOS() && !isStandalone() ? "ios-install" : "intro");
       setOpen(true);
     }, READ_DELAY_MS);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, []);
 
   function close(withSnooze: boolean) {
@@ -101,9 +106,14 @@ export function NotifyOptInSheet({
       if (mediaKey) await enableAndFollow(mediaKey);
       else await subscribeToPush();
       setPhase("done");
-    } catch {
-      // refus de permission ou échec : on n'insiste pas, on re-proposera plus tard.
-      close(true);
+    } catch (err) {
+      // Échec déjà tracé (`notif_enable_failed`) par la couche push.
+      const reason = err instanceof PushEnableError ? err.reason : "subscribe_failed";
+      // Fenêtre système fermée sans choix : décision du lecteur, pas une
+      // erreur à lui afficher → on re-proposera plus tard.
+      if (reason === "dismissed") return close(true);
+      setFailure(reason);
+      setPhase("error");
     } finally {
       setPending(false);
     }
@@ -149,7 +159,30 @@ export function NotifyOptInSheet({
             </Dialog.Close>
           </div>
 
-          {phase === "done" ? (
+          {phase === "error" ? (
+            <>
+              <Dialog.Title className="font-display text-[19px] font-extrabold tracking-[-0.01em]">
+                {t("errorTitle")}
+              </Dialog.Title>
+              <Dialog.Description className="text-sm text-text-dim">
+                {failure === "denied"
+                  ? t("errorDenied")
+                  : failure === "unsupported"
+                    ? t("errorUnsupported")
+                    : t("errorGeneric")}
+              </Dialog.Description>
+              <div className="flex flex-col gap-2">
+                {failure !== "unsupported" && (
+                  <Button variant="primary" onClick={handleEnable} disabled={pending}>
+                    {t("retry")}
+                  </Button>
+                )}
+                <Button variant="ghost" onClick={() => close(true)} disabled={pending}>
+                  {t("close")}
+                </Button>
+              </div>
+            </>
+          ) : phase === "done" ? (
             <>
               <Dialog.Title className="font-display text-[19px] font-extrabold tracking-[-0.01em]">
                 C'est activé 🔔

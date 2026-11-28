@@ -82,5 +82,13 @@
     "emptyTitle": "Aucun article enregistré",
     "emptyDescription": "Appuyez sur le marque-page d'un article pour le retrouver ici.",
     "remove": "Retirer de la liste de lecture"
+  },
+  "notif": {
+    "errorTitle": "Notifications non activées",
+    "errorDenied": "Les notifications sont bloquées pour Athena dans ce navigateur. Autorisez-les dans les réglages du site (icône à gauche de l'adresse), puis réessayez.",
+    "errorUnsupported": "Ce navigateur ne permet pas de recevoir les notifications d'Athena. Essayez avec Chrome, Firefox ou en installant l'app.",
+    "errorGeneric": "L'activation n'a pas abouti, probablement un souci de connexion. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "close": "Fermer"
   }
 }

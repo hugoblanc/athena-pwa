@@ -1,7 +1,8 @@
 "use client";
 
-import { trackFeature } from "@/lib/analytics";
+import { captureProduct, trackFeature } from "@/lib/analytics";
 import { auth } from "@/lib/firebase";
+import { isStandalone } from "@/lib/pwa";
 import { API_BASE_URL } from "./config";
 
 /** Clé VAPID publique (injectée au build). */
@@ -50,23 +51,103 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return arr;
 }
 
+/** Raison d'échec de l'activation des notifications (tracée et affichée). */
+export type PushFailureReason =
+  | "unsupported" // pas de Service Worker / PushManager / Notification
+  | "no_vapid" // clé publique absente du build
+  | "denied" // permission refusée (ou bloquée auparavant)
+  | "dismissed" // fenêtre de permission fermée sans choix
+  | "sw_unavailable" // service worker jamais prêt
+  | "subscribe_failed" // pushManager.subscribe a échoué
+  | "server_error"; // l'API a refusé l'abonnement ou le suivi
+
+export class PushEnableError extends Error {
+  constructor(
+    public reason: PushFailureReason,
+    cause?: unknown,
+  ) {
+    super(`Activation des notifications impossible : ${reason}`, { cause });
+    this.name = "PushEnableError";
+  }
+}
+
+/** Délai max d'attente du service worker (sinon `ready` peut ne jamais résoudre). */
+const SW_READY_TIMEOUT_MS = 10_000;
+
+function serviceWorkerReady(): Promise<ServiceWorkerRegistration> {
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), SW_READY_TIMEOUT_MS),
+    ),
+  ]);
+}
+
+/** Exécute une étape ; tout échec devient une `PushEnableError(reason)`. */
+async function step<T>(reason: PushFailureReason, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof PushEnableError) throw err;
+    throw new PushEnableError(reason, err);
+  }
+}
+
+/** Trace l'échec dans PostHog puis le relance (les appelants décident de l'UI). */
+function reportFailure(err: unknown): never {
+  const failure =
+    err instanceof PushEnableError
+      ? err
+      : new PushEnableError("subscribe_failed", err);
+  const cause = failure.cause;
+  captureProduct("notif_enable_failed", {
+    reason: failure.reason,
+    detail: cause instanceof Error ? cause.message.slice(0, 200) : undefined,
+    permission:
+      typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+    standalone: isStandalone(),
+  });
+  throw failure;
+}
+
+async function doSubscribe(): Promise<PushSubscription> {
+  if (!isPushSupported()) throw new PushEnableError("unsupported");
+  if (!VAPID_PUBLIC_KEY) throw new PushEnableError("no_vapid");
+
+  // Permission demandée explicitement (Safari l'exige ; ailleurs, on obtient
+  // une raison précise au lieu d'une exception opaque de `subscribe`).
+  const permission = await step("denied", () => Notification.requestPermission());
+  if (permission === "denied") throw new PushEnableError("denied");
+  if (permission !== "granted") throw new PushEnableError("dismissed");
+
+  const reg = await step("sw_unavailable", serviceWorkerReady);
+  const sub = await step("subscribe_failed", async () => {
+    const existing = await reg.pushManager.getSubscription();
+    return (
+      existing ??
+      (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      }))
+    );
+  });
+  await step("server_error", () => pushPost("/push/subscribe", sub.toJSON()));
+  return sub;
+}
+
 /**
  * Abonne l'appareil au push : demande la permission, crée la PushSubscription,
  * puis l'enregistre côté serveur (lié au user Firebase). Renvoie la subscription.
+ * Lève une `PushEnableError` (déjà tracée `notif_enable_failed`) en cas d'échec.
  */
 export async function subscribeToPush(): Promise<PushSubscription> {
-  if (!VAPID_PUBLIC_KEY) throw new Error("Clé VAPID publique absente");
-  const reg = await navigator.serviceWorker.ready;
-  const existing = await reg.pushManager.getSubscription();
-  const sub =
-    existing ??
-    (await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    }));
-  await pushPost("/push/subscribe", sub.toJSON());
-  trackFeature("notif_enable");
-  return sub;
+  try {
+    const sub = await doSubscribe();
+    trackFeature("notif_enable");
+    return sub;
+  } catch (err) {
+    reportFailure(err);
+  }
 }
 
 /** Désabonne l'appareil (local + serveur). */
@@ -136,5 +217,9 @@ export async function unfollowMedia(mediaKey: string): Promise<void> {
  */
 export async function enableAndFollow(mediaKey: string): Promise<void> {
   await subscribeToPush();
-  await followMedia(mediaKey);
+  try {
+    await followMedia(mediaKey);
+  } catch (err) {
+    reportFailure(new PushEnableError("server_error", err));
+  }
 }

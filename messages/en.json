@@ -82,5 +82,13 @@
     "emptyTitle": "No saved articles",
     "emptyDescription": "Tap the bookmark on an article to find it here later.",
     "remove": "Remove from reading list"
+  },
+  "notif": {
+    "errorTitle": "Notifications not enabled",
+    "errorDenied": "Notifications are blocked for Athena in this browser. Allow them in the site settings (icon left of the address bar), then try again.",
+    "errorUnsupported": "This browser can't receive Athena notifications. Try Chrome, Firefox, or install the app.",
+    "errorGeneric": "Enabling didn't go through, probably a connection issue. Please try again in a moment.",
+    "retry": "Try again",
+    "close": "Close"
   }
 }
