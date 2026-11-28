@@ -7,6 +7,7 @@ import { toCardData } from "@/components/feed/feed-utils";
 import { FollowMediaButton } from "@/components/notif/follow-media-button";
 import { captureProduct } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { markValueReached } from "@/components/share/use-value-reached";
 import type { ContentLite } from "@/lib/api/types";
 
 /** Page d'où part le clic (dimension PostHog `from`). */
@@ -29,6 +30,8 @@ export function NextContentList({
   from: NextContentFrom;
 }) {
   function trackClick(target: "content" | "feed", position?: number) {
+    // Sur la landing de partage, ouvrir un autre contenu = valeur reçue.
+    if (from === "share" && target === "content") markValueReached();
     captureProduct("next_content_click", {
       from,
       target,
