@@ -4,7 +4,7 @@ import { cache } from "react";
 import { NotifyOptInSheet } from "@/components/notif/notify-opt-in-sheet";
 import { SharePreview } from "@/components/share/share-preview";
 import { ShareFunnel } from "@/components/share/share-funnel";
-import { getShareableContent } from "@/lib/api/content";
+import { getShareableContentOrFallback } from "@/lib/api/content";
 import { ApiError } from "@/lib/api/client";
 import { API_BASE_URL } from "@/lib/api/config";
 import { absoluteUrl, sharePath } from "@/lib/site";
@@ -16,9 +16,10 @@ interface ShareParams {
 
 /**
  * Fetch mémoïsé (React `cache`) du contenu partagé : un seul appel réseau
- * partagé entre `generateMetadata` et le corps de page. Renvoie `null` sur
- * 404 (média/contenu inconnu) plutôt que de jeter — le page body déclenche
- * alors `notFound()`, les métadonnées tombent sur un repli générique Athena.
+ * partagé entre `generateMetadata` et le corps de page. Si l'aperçu échoue
+ * (site du média injoignable), repli sur le contenu en base. Renvoie `null`
+ * sur 404 (média/contenu inconnu) : le corps déclenche alors `notFound()`.
+ * Toute autre erreur (API down) est relancée vers `error.tsx`.
  */
 const loadShareable = cache(
   async (
@@ -26,7 +27,7 @@ const loadShareable = cache(
     contentId: string,
   ): Promise<ShareableContentResponse | null> => {
     try {
-      return await getShareableContent(key, contentId);
+      return await getShareableContentOrFallback(key, contentId);
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) return null;
       throw err;
@@ -38,7 +39,13 @@ export async function generateMetadata({
   params,
 }: ShareParams): Promise<Metadata> {
   const { key, contentId } = await params;
-  const data = await loadShareable(key, contentId);
+  let data: ShareableContentResponse | null;
+  try {
+    data = await loadShareable(key, contentId);
+  } catch {
+    // API injoignable : métadonnées par défaut du layout (jamais d'échec).
+    return {};
+  }
 
   if (!data) {
     // Repli générique : jamais d'OG tags vides/cassés.

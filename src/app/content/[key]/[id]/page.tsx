@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ArticleBody } from "@/components/content/article-body";
 import { BookmarkButton } from "@/components/content/bookmark-button";
 import { ContentCommentSection } from "@/components/content/content-comment-section";
@@ -36,27 +37,31 @@ interface PageParams {
 
 /** Résout le contenu depuis (clé média, `contentId` de l'URL) : d'abord l'id
  *  interne, puis le détail. 404 → notFound. */
-async function loadContent(key: string, contentId: string): Promise<Content> {
-  try {
-    const internalId = await resolveContentId(key, contentId);
-    return await getContent(internalId);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) notFound();
-    throw err;
-  }
-}
+const loadContent = cache(
+  async (key: string, contentId: string): Promise<Content> => {
+    try {
+      const internalId = await resolveContentId(key, contentId);
+      return await getContent(internalId);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) notFound();
+      throw err;
+    }
+  },
+);
 
 /** Métadonnées de partage (OG). Tolérant : null si l'endpoint échoue. */
-async function loadShareable(
-  key: string,
-  contentId: string,
-): Promise<ShareableContentResponse | null> {
-  try {
-    return await getShareableContent(key, contentId);
-  } catch {
-    return null;
-  }
-}
+const loadShareable = cache(
+  async (
+    key: string,
+    contentId: string,
+  ): Promise<ShareableContentResponse | null> => {
+    try {
+      return await getShareableContent(key, contentId);
+    } catch {
+      return null;
+    }
+  },
+);
 
 /** Commentaires initiaux (rendu serveur, anonyme). Tolérant : [] si indispo. */
 async function loadComments(internalId: number): Promise<IdeaComment[]> {
@@ -74,8 +79,17 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }): Promise<Metadata> {
   const { key, id } = await params;
+  // Jamais d'échec ici : l'aperçu dépend du site du média (souvent en 500),
+  // on retombe sur le titre du contenu en base, puis sur le défaut du layout.
   const share = await loadShareable(key, id);
-  if (!share) return { title: "Contenu — Athena" };
+  let title = share?.title;
+  if (!title) {
+    try {
+      title = (await loadContent(key, id)).title;
+    } catch {
+      return {};
+    }
+  }
 
   const url = `/content/${key}/${id}`;
   // OG image brandée servie par l'API (carte 1200×630 Athena + média source),
@@ -84,16 +98,16 @@ export async function generateMetadata({
     key,
   )}/${encodeURIComponent(id)}/og.png`;
   return {
-    title: share.title,
+    title,
     openGraph: {
-      title: share.title,
+      title,
       type: "article",
       url,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: share.title }],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: share.title,
+      title,
       images: [ogImage],
     },
   };
