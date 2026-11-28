@@ -103,5 +103,8 @@
     "title": "À lire aussi sur {media}",
     "titleNoMedia": "À lire aussi",
     "seeFeed": "Voir tout le fil d'actu"
+  },
+  "podcast": {
+    "tapToPlay": "Appuyez sur lecture pour écouter ce podcast."
   }
 }
