@@ -49,6 +49,7 @@ export function IranSurveyPrompt() {
   // Éligibilité : une seule fois par appareil, gated côté serveur (geoip Iran).
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const pending = timers.current;
 
     // Aperçu dev : `?surveyPreview=1` force l'ouverture (UI seulement, sans API
     // ni geoloc). Inactif en production.
@@ -56,8 +57,8 @@ export function IranSurveyPrompt() {
       process.env.NODE_ENV !== "production" &&
       new URLSearchParams(window.location.search).has("surveyPreview")
     ) {
-      setOpen(true);
-      return;
+      pending.push(setTimeout(() => setOpen(true), 0));
+      return () => pending.forEach(clearTimeout);
     }
 
     let seen: string | null = null;
@@ -72,8 +73,7 @@ export function IranSurveyPrompt() {
     getSurveyEligibility("iran")
       .then((res) => {
         if (cancelled || !res.eligible) return;
-        const t = setTimeout(() => setOpen(true), OPEN_DELAY_MS);
-        timers.current.push(t);
+        pending.push(setTimeout(() => setOpen(true), OPEN_DELAY_MS));
       })
       .catch(() => {
         /* best-effort : pas de sondage si l'API ne répond pas */
@@ -81,7 +81,7 @@ export function IranSurveyPrompt() {
 
     return () => {
       cancelled = true;
-      timers.current.forEach(clearTimeout);
+      pending.forEach(clearTimeout);
     };
   }, []);
 

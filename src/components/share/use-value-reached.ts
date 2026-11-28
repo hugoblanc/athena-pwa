@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Détecte le moment où un visiteur a réellement « consommé » la valeur d'une
@@ -16,14 +16,13 @@ export function useValueReached(): {
   const done = useRef(false);
 
   // Stable : utilisable comme dépendance / callback sans re-render.
-  const markRef = useRef(() => {
+  const mark = useCallback(() => {
     if (done.current) return;
     done.current = true;
     setReached(true);
-  });
+  }, []);
 
   useEffect(() => {
-    const mark = markRef.current;
     if (done.current) return;
 
     const timer = window.setTimeout(mark, 8000);
@@ -38,7 +37,7 @@ export function useValueReached(): {
       window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [mark]);
 
-  return { reached, markReached: markRef.current };
+  return { reached, markReached: mark };
 }

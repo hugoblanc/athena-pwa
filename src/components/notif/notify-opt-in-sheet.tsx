@@ -185,7 +185,7 @@ export function NotifyOptInSheet({
           ) : phase === "done" ? (
             <>
               <Dialog.Title className="font-display text-[19px] font-extrabold tracking-[-0.01em]">
-                C'est activé 🔔
+                C&apos;est activé 🔔
               </Dialog.Title>
               <Dialog.Description className="text-sm text-text-dim">
                 Vous recevrez une notification aux prochains articles. Vous
@@ -199,12 +199,12 @@ export function NotifyOptInSheet({
                 Activez les notifications
               </Dialog.Title>
               <Dialog.Description className="text-sm text-text-dim">
-                {intro} Sur iPhone, ajoutez d'abord Athena à votre écran
-                d'accueil — c'est gratuit et ça prend 15 secondes.
+                {intro} Sur iPhone, ajoutez d&apos;abord Athena à votre écran
+                d&apos;accueil — c&apos;est gratuit et ça prend 15 secondes.
               </Dialog.Description>
               <div className="flex flex-col gap-2">
                 <Button render={<Link href="/installer" />} variant="primary">
-                  Ajouter à l'écran d'accueil
+                  Ajouter à l&apos;écran d&apos;accueil
                 </Button>
                 <Button variant="ghost" onClick={() => close(true)}>
                   Plus tard

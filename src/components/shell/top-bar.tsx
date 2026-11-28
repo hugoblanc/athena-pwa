@@ -4,12 +4,12 @@ import { Bookmark, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { IconButton } from "@/components/ui/button";
 import { trackFeature } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 import { AccountButton } from "./account-nav";
 import { Brand } from "./brand";
 
@@ -47,8 +47,7 @@ export function TopBar({ className }: { className?: string }) {
 /** Bascule clair/sombre. Exporté pour réutilisation (sidebar desktop, réglages). */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   // Avant le montage client, on rend un placeholder stable (identique SSR/client)
   // pour éviter tout hydration mismatch lié au thème résolu.

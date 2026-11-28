@@ -36,13 +36,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Sans Firebase configuré (mode invité), rien à attendre. `auth` ne dépend
+  // que de l'env du build : même valeur au rendu serveur et client.
+  const [loading, setLoading] = useState(auth !== null);
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false); // mode invité : Firebase non configuré
-      return;
-    }
+    if (!auth) return;
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
       setLoading(false);

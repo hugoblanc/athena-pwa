@@ -175,12 +175,9 @@ export function FeedClient({
   // Filtre les articles masqués
   const visibleItems = items.filter((c) => !dismissed.has(c.contentId));
 
-  // Si la page visible est presque vide et qu'il reste des pages, charger plus
-  useEffect(() => {
-    if (visibleItems.length < 3 && hasNext && !loadingMore && !refetching) {
-      void loadMore();
-    }
-  }, [visibleItems.length, hasNext, loadingMore, refetching, loadMore]);
+  // Page visible presque vide (articles masqués) : pas d'effet dédié, la
+  // sentinelle est alors dans la zone d'observation et charge la suite d'elle-
+  // même, page après page, tant qu'elle reste visible.
 
   const [hero, ...rest] = visibleItems;
   const isEmpty = visibleItems.length === 0;
@@ -261,6 +258,16 @@ export function FeedClient({
           message={t("errorPage")}
           onRetry={() => setRetryKey((k) => k + 1)}
         />
+      ) : isEmpty && hasNext ? (
+        // Tout est masqué mais il reste des pages : on charge la suite.
+        <>
+          <ContentListSkeleton count={2} />
+          <InfiniteSentinel
+            onLoadMore={loadMore}
+            hasNext={hasNext}
+            loading={loadingMore}
+          />
+        </>
       ) : allDismissed ? (
         <EmptyState
           icon={EyeOff}

@@ -2,13 +2,14 @@
 
 import { ArrowRight, BellRing } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ShareIntents } from "@/components/share/share-intents";
 import { useValueReached } from "@/components/share/use-value-reached";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { isStandalone } from "@/lib/pwa";
 import type { ShareRefType } from "@/lib/site";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Sous la preview de partage. Philosophie : **ne pas frustrer le lecteur**. La
@@ -36,11 +37,11 @@ export function ShareFunnel({
   source?: string;
 }) {
   const { reached } = useValueReached();
-  const [standalone, setStandalone] = useState(false);
+  // Lu au rendu une fois hydraté (faux côté serveur : pitch affiché par défaut).
+  const standalone = useHydrated() && isStandalone();
 
   useEffect(() => {
     track("preview_view", { refType, refId, ref: "landing" });
-    setStandalone(isStandalone());
   }, [refType, refId]);
 
   useEffect(() => {

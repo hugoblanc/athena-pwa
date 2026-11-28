@@ -7,7 +7,6 @@ import { RoadmapList } from "@/components/roadmap/roadmap-list";
 import {
   DEFAULT_TYPE,
   TYPE_COPY,
-  TYPE_FILTERS,
   VALID_TYPE,
 } from "@/components/roadmap/roadmap-meta";
 import { RoadmapTypeFilter } from "@/components/roadmap/roadmap-type-filter";

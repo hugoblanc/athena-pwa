@@ -14,6 +14,7 @@ import {
   unsubscribeFromPush,
 } from "@/lib/api/push";
 import { isIOS, isStandalone } from "@/lib/pwa";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Permission = NotificationPermission | "unsupported";
 
@@ -32,15 +33,16 @@ export function NotificationsSettings() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  const [permission, setPermission] = useState<Permission>("unsupported");
   const [pending, setPending] = useState(false);
+  // État navigateur lu au rendu une fois hydraté (relu à chaque re-rendu, donc
+  // à jour après un toggle). Valeurs neutres côté serveur.
+  const hydrated = useHydrated();
+  const permission: Permission = hydrated ? readPermission() : "unsupported";
   // iOS hors PWA : le web push exige l'installation sur l'écran d'accueil.
-  const [needsInstall, setNeedsInstall] = useState(false);
+  const needsInstall = hydrated && isIOS() && !isStandalone();
 
   useEffect(() => {
     let active = true;
-    setNeedsInstall(isIOS() && !isStandalone());
-    setPermission(readPermission());
     currentPushSubscription()
       .then((sub) => active && setEnabled(Boolean(sub)))
       .catch(() => active && setEnabled(false))
@@ -50,7 +52,7 @@ export function NotificationsSettings() {
     };
   }, []);
 
-  const supported = isPushSupported();
+  const supported = hydrated && isPushSupported();
   const denied = permission === "denied";
   const blocked = !supported || denied || needsInstall;
 
@@ -61,10 +63,8 @@ export function NotificationsSettings() {
     try {
       if (next) await subscribeToPush();
       else await unsubscribeFromPush();
-      setPermission(readPermission());
     } catch {
       setEnabled(!next); // rollback (permission refusée / échec réseau)
-      setPermission(readPermission());
     } finally {
       setPending(false);
     }
@@ -103,7 +103,7 @@ export function NotificationsSettings() {
       </SettingsList>
 
       {/* Messages contextuels selon l'état de la permission / plateforme. */}
-      {needsInstall ? (
+      {!hydrated ? null : needsInstall ? (
         <div className="mt-4 rounded-[var(--radius)] border border-border bg-surface-2 p-4">
           <p className="text-sm text-text-dim">
             {"Sur iPhone et iPad, les notifications nécessitent d'ajouter d'abord Athena à votre écran d'accueil."}

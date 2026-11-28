@@ -11,6 +11,7 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 import { isInAppBrowser, isIOS, isStandalone } from "@/lib/pwa";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -58,21 +59,18 @@ function Step({
  * l'installation est impossible) et invite à ouvrir dans le vrai navigateur.
  */
 export function InstallGuide() {
-  const [mounted, setMounted] = useState(false);
-  const [platform, setPlatform] = useState<Platform>("android");
+  const mounted = useHydrated();
+  // Choix manuel de l'onglet ; à défaut, la plateforme détectée (après hydratation).
+  const [chosenPlatform, setPlatform] = useState<Platform | null>(null);
+  const platform: Platform = chosenPlatform ?? (mounted ? detectPlatform() : "android");
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(
     null,
   );
-  const [standalone, setStandalone] = useState(false);
-  const [inApp, setInApp] = useState(false);
+  const standalone = mounted && isStandalone();
+  const inApp = mounted && isInAppBrowser();
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    setPlatform(detectPlatform());
-    setStandalone(isStandalone());
-    setInApp(isInAppBrowser());
-
     const onBip = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);

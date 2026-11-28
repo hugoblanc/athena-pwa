@@ -19,6 +19,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { promptInstall, useCanInstall } from "@/lib/a2hs";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 import { isInAppBrowser, isIOS, isStandalone } from "@/lib/pwa";
 
 type Platform = "ios" | "android" | "desktop";
@@ -115,25 +116,21 @@ function Reassurance() {
  * partagée (réponses Play Store, support) vers les users à migrer.
  */
 export function InstallGuidePageContent() {
-  const [mounted, setMounted] = useState(false);
-  const [platform, setPlatform] = useState<Platform>("android");
-  const [autoDetected, setAutoDetected] = useState<Platform>("android");
-  const [standalone, setStandalone] = useState(false);
-  const [inApp, setInApp] = useState(false);
+  // Détection navigateur lue au rendu une fois hydraté (valeurs neutres côté
+  // serveur, identiques au premier rendu client).
+  const mounted = useHydrated();
+  const autoDetected: Platform = mounted ? detectPlatform() : "android";
+  const standalone = mounted && isStandalone();
+  const inApp = mounted && isInAppBrowser();
+  const iosNonSafari = mounted && isIosNonSafari();
+  // Choix manuel de l'onglet plateforme ; à défaut, la plateforme détectée.
+  const [chosenPlatform, setPlatform] = useState<Platform | null>(null);
+  const platform = chosenPlatform ?? autoDetected;
   const [installed, setInstalled] = useState(false);
-  const [iosNonSafari, setIosNonSafari] = useState(false);
   // Invite native partagée (capturée globalement, survit à la nav /share → ici).
   const canInstall = useCanInstall();
 
   useEffect(() => {
-    setMounted(true);
-    const p = detectPlatform();
-    setPlatform(p);
-    setAutoDetected(p);
-    setStandalone(isStandalone());
-    setInApp(isInAppBrowser());
-    setIosNonSafari(isIosNonSafari());
-
     const onInstalled = () => {
       setInstalled(true);
       track("install", { refType: "content", refId: "installer", ref: "installer" });
