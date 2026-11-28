@@ -2,7 +2,7 @@
 
 import { BellRing, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   enableAndFollow,
   getFollowedKeys,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/push";
 import { cn } from "@/lib/cn";
 import { isIOS, isStandalone } from "@/lib/pwa";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Bouton « Suivre [Média] » : abonne aux notifications de ce média précis
@@ -27,12 +28,13 @@ export function FollowMediaButton({
   className?: string;
 }) {
   const router = useRouter();
-  const [following, setFollowing] = useState(false);
+  // Suivi persisté (localStorage) lu au rendu une fois hydraté ; l'état local
+  // prend le relais dès que l'utilisateur agit.
+  const hydrated = useHydrated();
+  const [localFollowing, setFollowing] = useState<boolean | null>(null);
+  const following =
+    localFollowing ?? (hydrated && getFollowedKeys().has(mediaKey));
   const [pending, setPending] = useState(false);
-
-  useEffect(() => {
-    setFollowing(getFollowedKeys().has(mediaKey));
-  }, [mediaKey]);
 
   async function handleClick() {
     if (pending) return;

@@ -124,6 +124,21 @@ export function track(event: AnalyticsEvent, props: TrackProps): void {
   }
 }
 
+/**
+ * Événements produit envoyés à PostHog SEUL (pas de compteur agrégé maison,
+ * donc pas d'allowlist à tenir côté `/api/loop` et API).
+ */
+export type ProductEvent = "notif_enable_failed" | "next_content_click";
+
+/** Capture PostHog best-effort (no-op si PostHog non chargé ou DNT). */
+export function captureProduct(
+  event: ProductEvent,
+  props: Record<string, string | number | boolean | undefined>,
+): void {
+  if (typeof window === "undefined" || doNotTrack()) return;
+  if (posthog.__loaded) posthog.capture(event, props);
+}
+
 /** Vue d'écran (navigation). */
 export function trackScreen(screen: ScreenName): void {
   track("screen_view", { refType: "screen", refId: screen });

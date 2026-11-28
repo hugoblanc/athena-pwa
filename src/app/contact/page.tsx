@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ExternalLink, Mail } from "lucide-react";
+import { Lightbulb, Mail } from "lucide-react";
+import Link from "next/link";
 import { StaticPageLayout } from "@/components/static/static-page-layout";
 
 const CONTACT_EMAIL = "hugoblanc.blend@gmail.com";
-const REPO_ISSUES_URL = "https://github.com/hugoblanc/Athena/issues";
 
 const linkChipClass =
   "inline-flex h-9 items-center gap-2 rounded-[var(--radius)] border border-border bg-surface-2 px-3.5 text-[13px] font-semibold text-text no-underline transition-colors hover:border-text-faint [&_svg]:size-[18px]";
@@ -11,7 +11,7 @@ const linkChipClass =
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contacter l'équipe d'Athena : e-mail et dépôt public pour signaler un problème, poser une question ou proposer un média.",
+    "Contacter l'équipe d'Athena : e-mail, et la roadmap pour signaler un problème ou proposer une amélioration ou un média.",
 };
 
 export default function ContactPage() {
@@ -26,11 +26,11 @@ export default function ContactPage() {
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
 
-      <h2>Sur le dépôt public</h2>
+      <h2>Idées et bugs</h2>
       <p>
-        Athena est <strong>open-source</strong>. Vous pouvez signaler un bug,
-        proposer un média ou suivre l&apos;avancement directement sur le dépôt
-        GitHub.
+        Vous pouvez signaler un bug, proposer un média ou une amélioration et
+        voter pour les idées des autres directement dans Athena, sur la
+        roadmap.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2.5">
@@ -38,15 +38,10 @@ export default function ContactPage() {
           <Mail />
           {CONTACT_EMAIL}
         </a>
-        <a
-          href={REPO_ISSUES_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={linkChipClass}
-        >
-          <ExternalLink />
-          Signaler sur GitHub
-        </a>
+        <Link href="/roadmap" className={linkChipClass}>
+          <Lightbulb />
+          Proposer une idée
+        </Link>
       </div>
 
       <h2>Éditeur</h2>

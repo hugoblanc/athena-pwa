@@ -3,7 +3,6 @@
 import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { cn } from "@/lib/cn";
 import { PLAYBACK_RATES, formatTime, usePlayerStore } from "./player-store";
 
 /**

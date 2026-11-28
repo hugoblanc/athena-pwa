@@ -76,11 +76,12 @@ export async function apiGet<T>(
   if (!res.ok) {
     throw new ApiError(res.status, path, await safeText(res));
   }
-  // Un 2xx au corps vide (ressource absente côté API) ne doit pas crasher en
-  // « Unexpected end of JSON input » : on lève une erreur explicite.
+  // Un 2xx au corps vide = ressource absente côté API (ex. id inconnu) : on
+  // lève un 404 explicite, pour que les pages affichent « introuvable » et non
+  // une erreur (et pas de « Unexpected end of JSON input »).
   const body = await res.text();
   if (!body) {
-    throw new ApiError(res.status, path, `Réponse vide sur ${path}`);
+    throw new ApiError(404, path, `Réponse vide sur ${path}`);
   }
   return JSON.parse(body) as T;
 }

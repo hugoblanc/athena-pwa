@@ -4,7 +4,7 @@ import type { UnifiedPage } from "@/lib/api/pagination";
 import type { Podcast } from "@/lib/api/types";
 
 export const metadata = {
-  title: "Podcasts — Athena",
+  title: "Podcasts",
   description: "Les podcasts générés par Athena à partir des médias libres.",
 };
 

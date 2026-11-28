@@ -2,13 +2,14 @@
 
 import { ArrowRight, BellRing } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ShareIntents } from "@/components/share/share-intents";
 import { useValueReached } from "@/components/share/use-value-reached";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { isStandalone } from "@/lib/pwa";
 import type { ShareRefType } from "@/lib/site";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Sous la preview de partage. Philosophie : **ne pas frustrer le lecteur**. La
@@ -35,17 +36,15 @@ export function ShareFunnel({
   /** Média source, crédité dans le message de re-partage. */
   source?: string;
 }) {
-  const { reached } = useValueReached();
-  const [standalone, setStandalone] = useState(false);
+  const { reached } = useValueReached(() =>
+    track("value_reached", { refType, refId, ref: "landing" }),
+  );
+  // Lu au rendu une fois hydraté (faux côté serveur : pitch affiché par défaut).
+  const standalone = useHydrated() && isStandalone();
 
   useEffect(() => {
     track("preview_view", { refType, refId, ref: "landing" });
-    setStandalone(isStandalone());
   }, [refType, refId]);
-
-  useEffect(() => {
-    if (reached) track("value_reached", { refType, refId, ref: "landing" });
-  }, [reached, refType, refId]);
 
   return (
     <section className="mt-3 flex flex-col gap-3">
@@ -68,6 +67,7 @@ export function ShareFunnel({
             </p>
           </div>
           <Button
+            nativeButton={false}
             render={<Link href="/installer" />}
             variant="secondary"
             className="mt-3.5 w-full"
@@ -85,8 +85,8 @@ export function ShareFunnel({
             Partagez à votre tour
           </h2>
           <p className="mb-3 mt-1.5 text-[13px] text-text-dim">
-            Cette info mérite mieux que les algorithmes. Envoyez-la à ceux que ça
-            concerne.
+            Cette info mérite mieux que les algorithmes. Envoyez-la à ceux que
+            ça concerne.
           </p>
           <ShareIntents
             path={sharePath}

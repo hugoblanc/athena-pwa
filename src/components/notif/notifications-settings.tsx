@@ -3,6 +3,7 @@
 import { ArrowLeft, Bell, BellOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SettingsList, SettingsRow } from "@/components/auth/settings-list";
@@ -10,10 +11,12 @@ import { Switch } from "@/components/ui/switch";
 import {
   currentPushSubscription,
   isPushSupported,
+  PushEnableError,
   subscribeToPush,
   unsubscribeFromPush,
 } from "@/lib/api/push";
 import { isIOS, isStandalone } from "@/lib/pwa";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Permission = NotificationPermission | "unsupported";
 
@@ -32,15 +35,19 @@ export function NotificationsSettings() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  const [permission, setPermission] = useState<Permission>("unsupported");
   const [pending, setPending] = useState(false);
+  // Échec de la dernière action (déjà tracé par la couche push), affiché.
+  const [failed, setFailed] = useState(false);
+  const t = useTranslations("notif");
+  // État navigateur lu au rendu une fois hydraté (relu à chaque re-rendu, donc
+  // à jour après un toggle). Valeurs neutres côté serveur.
+  const hydrated = useHydrated();
+  const permission: Permission = hydrated ? readPermission() : "unsupported";
   // iOS hors PWA : le web push exige l'installation sur l'écran d'accueil.
-  const [needsInstall, setNeedsInstall] = useState(false);
+  const needsInstall = hydrated && isIOS() && !isStandalone();
 
   useEffect(() => {
     let active = true;
-    setNeedsInstall(isIOS() && !isStandalone());
-    setPermission(readPermission());
     currentPushSubscription()
       .then((sub) => active && setEnabled(Boolean(sub)))
       .catch(() => active && setEnabled(false))
@@ -50,21 +57,24 @@ export function NotificationsSettings() {
     };
   }, []);
 
-  const supported = isPushSupported();
+  const supported = hydrated && isPushSupported();
   const denied = permission === "denied";
   const blocked = !supported || denied || needsInstall;
 
   async function handleToggle(next: boolean) {
     if (pending || blocked) return;
     setPending(true);
+    setFailed(false);
     setEnabled(next); // optimiste
     try {
       if (next) await subscribeToPush();
       else await unsubscribeFromPush();
-      setPermission(readPermission());
-    } catch {
+    } catch (err) {
       setEnabled(!next); // rollback (permission refusée / échec réseau)
-      setPermission(readPermission());
+      // Refus : le bloc « bloquées » ci-dessous l'explique déjà (permission
+      // relue au rendu). Fenêtre fermée sans choix : décision de l'utilisateur.
+      const reason = err instanceof PushEnableError ? err.reason : null;
+      if (reason !== "denied" && reason !== "dismissed") setFailed(true);
     } finally {
       setPending(false);
     }
@@ -84,7 +94,9 @@ export function NotificationsSettings() {
         Notifications
       </h1>
       <p className="mb-6 text-sm text-text-dim">
-        {"Soyez prévenu dès qu'un média indépendant publie un nouveau contenu qui compte. Activable et désactivable à tout moment."}
+        {
+          "Soyez prévenu dès qu'un média indépendant publie un nouveau contenu qui compte. Activable et désactivable à tout moment."
+        }
       </p>
 
       <SettingsList>
@@ -102,16 +114,28 @@ export function NotificationsSettings() {
         />
       </SettingsList>
 
+      {failed && !denied && (
+        <p
+          role="alert"
+          className="mt-4 rounded-[var(--radius)] border border-danger/35 bg-surface-2 p-4 text-sm text-text-dim"
+        >
+          {t("errorGeneric")}
+        </p>
+      )}
+
       {/* Messages contextuels selon l'état de la permission / plateforme. */}
-      {needsInstall ? (
+      {!hydrated ? null : needsInstall ? (
         <div className="mt-4 rounded-[var(--radius)] border border-border bg-surface-2 p-4">
           <p className="text-sm text-text-dim">
-            {"Sur iPhone et iPad, les notifications nécessitent d'ajouter d'abord Athena à votre écran d'accueil."}
+            {
+              "Sur iPhone et iPad, les notifications nécessitent d'ajouter d'abord Athena à votre écran d'accueil."
+            }
           </p>
           <Button
             variant="secondary"
             size="sm"
             className="mt-3"
+            nativeButton={false}
             render={<Link href="/installer" />}
           >
             Installer Athena

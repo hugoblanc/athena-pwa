@@ -3,6 +3,7 @@
 import { Download, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 import { isIOS, isStandalone } from "@/lib/pwa";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -17,25 +18,28 @@ interface BeforeInstallPromptEvent extends Event {
  * - iOS Safari : affiche les instructions manuelles (pas d'API d'install).
  */
 export function A2HSPrompt({ onClose }: { onClose?: () => void }) {
+  const hydrated = useHydrated();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     if (isStandalone()) return;
     const onBip = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
-      setVisible(true);
     };
     window.addEventListener("beforeinstallprompt", onBip);
-    if (isIOS()) setVisible(true); // iOS : pas d'event, on montre les instructions
     return () => window.removeEventListener("beforeinstallprompt", onBip);
   }, []);
 
+  // Visible quand l'install est possible : invite native capturée, ou iOS (pas
+  // d'event, on montre les instructions). Jamais dans la PWA installée.
+  const visible =
+    hydrated && !closed && !isStandalone() && (deferred !== null || isIOS());
   if (!visible) return null;
 
   function close() {
-    setVisible(false);
+    setClosed(true);
     onClose?.();
   }
 

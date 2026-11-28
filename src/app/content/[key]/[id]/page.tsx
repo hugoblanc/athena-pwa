@@ -1,12 +1,14 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache, Suspense } from "react";
 import { ArticleBody } from "@/components/content/article-body";
 import { BookmarkButton } from "@/components/content/bookmark-button";
 import { ContentCommentSection } from "@/components/content/content-comment-section";
 import { ReaderScale } from "@/components/content/reader-scale";
 import { ListenButton } from "@/components/content/listen-button";
 import { ReadingProgressBar } from "@/components/content/reading-progress-bar";
+import { NextContent } from "@/components/next-content/next-content";
 import { NotifyOptInSheet } from "@/components/notif/notify-opt-in-sheet";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -36,27 +38,31 @@ interface PageParams {
 
 /** Résout le contenu depuis (clé média, `contentId` de l'URL) : d'abord l'id
  *  interne, puis le détail. 404 → notFound. */
-async function loadContent(key: string, contentId: string): Promise<Content> {
-  try {
-    const internalId = await resolveContentId(key, contentId);
-    return await getContent(internalId);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) notFound();
-    throw err;
-  }
-}
+const loadContent = cache(
+  async (key: string, contentId: string): Promise<Content> => {
+    try {
+      const internalId = await resolveContentId(key, contentId);
+      return await getContent(internalId);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) notFound();
+      throw err;
+    }
+  },
+);
 
 /** Métadonnées de partage (OG). Tolérant : null si l'endpoint échoue. */
-async function loadShareable(
-  key: string,
-  contentId: string,
-): Promise<ShareableContentResponse | null> {
-  try {
-    return await getShareableContent(key, contentId);
-  } catch {
-    return null;
-  }
-}
+const loadShareable = cache(
+  async (
+    key: string,
+    contentId: string,
+  ): Promise<ShareableContentResponse | null> => {
+    try {
+      return await getShareableContent(key, contentId);
+    } catch {
+      return null;
+    }
+  },
+);
 
 /** Commentaires initiaux (rendu serveur, anonyme). Tolérant : [] si indispo. */
 async function loadComments(internalId: number): Promise<IdeaComment[]> {
@@ -74,8 +80,17 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }): Promise<Metadata> {
   const { key, id } = await params;
+  // Jamais d'échec ici : l'aperçu dépend du site du média (souvent en 500),
+  // on retombe sur le titre du contenu en base, puis sur le défaut du layout.
   const share = await loadShareable(key, id);
-  if (!share) return { title: "Contenu — Athena" };
+  let title = share?.title;
+  if (!title) {
+    try {
+      title = (await loadContent(key, id)).title;
+    } catch {
+      return {};
+    }
+  }
 
   const url = `/content/${key}/${id}`;
   // OG image brandée servie par l'API (carte 1200×630 Athena + média source),
@@ -84,16 +99,16 @@ export async function generateMetadata({
     key,
   )}/${encodeURIComponent(id)}/og.png`;
   return {
-    title: share.title,
+    title,
     openGraph: {
-      title: share.title,
+      title,
       type: "article",
       url,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: share.title }],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: share.title,
+      title,
       images: [ogImage],
     },
   };
@@ -134,7 +149,9 @@ export default async function ContentDetailPage({
       <header className="mb-5">
         <Tag orange>{kicker}</Tag>
 
-        <h1 className="mt-3 font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]">
+        <h1
+          dir="auto"
+          className="mt-3 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]">
           {content.title}
         </h1>
 
@@ -151,7 +168,7 @@ export default async function ContentDetailPage({
           {content.publishedAt && (
             <>
               <span aria-hidden>·</span>
-              <time dateTime={content.publishedAt}>
+              <time dir="auto" dateTime={content.publishedAt}>
                 {formatDate(content.publishedAt)}
               </time>
             </>
@@ -159,7 +176,7 @@ export default async function ContentDetailPage({
           {minutes && (
             <>
               <span aria-hidden>·</span>
-              <span>{minutes}</span>
+              <span dir="auto">{minutes}</span>
             </>
           )}
         </div>
@@ -247,6 +264,16 @@ export default async function ContentDetailPage({
           . Soutenez les médias libres en consultant la source originale.
         </footer>
       )}
+
+      {/* Suite de lecture : contenus récents du média, suivi, fil. */}
+      <Suspense fallback={null}>
+        <NextContent
+          mediaKey={content.metaMedia?.key ?? key}
+          mediaTitle={sourceTitle}
+          excludeContentId={content.contentId}
+          from="article"
+        />
+      </Suspense>
 
       {/* Fil de commentaires (communautaire) — lecture publique, écriture gatée. */}
       <ContentCommentSection contentId={content.id} initialComments={initialComments} />

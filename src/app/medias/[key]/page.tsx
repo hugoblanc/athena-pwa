@@ -38,12 +38,14 @@ export default async function MediaDetailPage({
 }) {
   const { key } = await params;
 
-  const [media, firstPage] = await Promise.all([
-    findMedia(key),
-    getContentByMediaKey(key, 1),
-  ]);
-
+  // Contenus lancés en parallèle, mais attendus seulement si le média existe :
+  // pour une clé inconnue l'API répond en erreur, ce qui doit donner un 404
+  // et non une page d'erreur.
+  const firstPagePromise = getContentByMediaKey(key, 1);
+  firstPagePromise.catch(() => {}); // évite un rejet non géré si notFound()
+  const media = await findMedia(key);
   if (!media) notFound();
+  const firstPage = await firstPagePromise;
 
   return (
     <div className="mx-auto max-w-[640px] px-5 pt-4 lg:pt-6">

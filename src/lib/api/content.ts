@@ -1,5 +1,5 @@
 import { authFetch } from "./auth-client";
-import { apiGet, positiveInt, segment } from "./client";
+import { apiGet, ApiError, positiveInt, segment } from "./client";
 import { CACHE } from "./config";
 import {
   fromContentPage,
@@ -94,6 +94,34 @@ export async function getShareableContent(
     title: decodeEntities(res.title),
     mediaTitle: res.mediaTitle ? decodeEntities(res.mediaTitle) : res.mediaTitle,
   };
+}
+
+/**
+ * Aperçu de partage tolérant : si l'endpoint d'aperçu échoue (hors 404), on
+ * reconstruit l'aperçu depuis le contenu en base. L'endpoint dépend du site
+ * WordPress du média en direct (pour `originalUrl`) et tombe en 500 quand ce
+ * site est mort ; titre, image et média, eux, sont toujours en base.
+ * Le repli n'a pas d'`originalUrl` (chaîne vide : pas de bouton « Source »).
+ * Un 404 (contenu inconnu) est relancé tel quel.
+ */
+export async function getShareableContentOrFallback(
+  key: string,
+  contentId: string,
+): Promise<ShareableContentResponse> {
+  try {
+    return await getShareableContent(key, contentId);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) throw err;
+    const content = await getContent(await resolveContentId(key, contentId));
+    return {
+      image: content.image,
+      title: content.title,
+      originalUrl: "",
+      mediaTitle: content.metaMedia?.title ?? "",
+      mediaType: content.contentType,
+      mediaLogoUrl: null,
+    };
+  }
 }
 
 /** URL audio (TTS) d'un contenu. `GET /content/get-audio-content-url-by-id/:id` */

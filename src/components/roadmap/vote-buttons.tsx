@@ -2,7 +2,7 @@
 
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import {
   clapIssue,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/roadmap";
 import type { Issue } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const UP_KEY = "athena:clapped-issues";
 const DOWN_KEY = "athena:downvoted-issues";
@@ -77,15 +78,14 @@ export function VoteButtons({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [vote, setVote] = useState<Vote>(0);
+  // Vote persisté (localStorage) lu au rendu une fois hydraté ; `localVote`
+  // prend le relais dès que l'utilisateur vote. `count` inclut déjà le vote
+  // persisté : on ne touche PAS au score, seulement à l'état visuel.
+  const hydrated = useHydrated();
+  const [localVote, setVote] = useState<Vote | null>(null);
+  const vote: Vote = localVote ?? (hydrated ? readVote(issueId) : 0);
   const [score, setScore] = useState(count);
   const [pending, setPending] = useState(false);
-
-  // Hydratation : `count` inclut déjà le vote persisté → on ne touche PAS au
-  // score, seulement à l'état visuel (évite toute dérive pour/contre).
-  useEffect(() => {
-    setVote(readVote(issueId));
-  }, [issueId]);
 
   const offline =
     typeof navigator !== "undefined" && navigator.onLine === false;

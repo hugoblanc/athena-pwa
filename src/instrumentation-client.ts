@@ -8,7 +8,12 @@
  *   domaine (rewrites dans next.config), jamais par *.posthog.com. Indispensable
  *   pour capter l'audience iranienne (filternet) et contourner les ad-blockers.
  * - **Vie privée** : `person_profiles: "identified_only"` (events anonymes par
- *   défaut), `respect_dnt: true`.
+ *   défaut), `respect_dnt: true`. Passer à "always" débloquerait Retention et
+ *   Lifecycle, mais crée un profil pseudonyme par visiteur : à faire seulement
+ *   avec une politique /privacy et un consentement à jour (décision Hugo).
+ * - **Erreurs** : `capture_exceptions` remonte les exceptions non gérées ; les
+ *   frontières d'erreur (`app/error.tsx`, `global-error.tsx`) les envoient
+ *   explicitement.
  * - **Session replay activé mais MASQUÉ** : `maskAllInputs` masque tout ce qui est
  *   saisi (questions QA, message du sondage). Le pays vient du GeoIP serveur de
  *   PostHog (pas besoin d'IP côté client).
@@ -58,9 +63,12 @@ if (token && typeof window !== "undefined" && !isLocalhost) {
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com",
     defaults: "2025-05-24",
 
-    // Vie privée.
+    // Vie privée : pas de profil tant que /privacy promet « aucun profil ».
     person_profiles: "identified_only",
     respect_dnt: true,
+
+    // Error tracking : exceptions non gérées (window.onerror, rejets).
+    capture_exceptions: true,
 
     // Mesure d'usage (périmètre « complet »).
     capture_pageview: "history_change", // SPA App Router : pageview au changement de route

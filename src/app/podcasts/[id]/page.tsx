@@ -32,9 +32,9 @@ export async function generateMetadata({
   const { id } = await params;
   try {
     const podcast = await getPodcast(id);
-    return { title: `${podcast.content?.title ?? "Podcast"} — Athena` };
+    return { title: podcast.content?.title ?? "Podcast" };
   } catch {
-    return { title: "Podcast — Athena" };
+    return { title: "Podcast" };
   }
 }
 
@@ -78,7 +78,7 @@ export default async function PodcastDetailPage({
           href="/podcasts"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-dim transition-colors hover:text-text"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-4 rtl:rotate-180" />
           Podcasts
         </Link>
         <ShareButton
@@ -92,7 +92,7 @@ export default async function PodcastDetailPage({
       <div className="mb-3 flex items-center gap-2">
         <Tag orange>Audio · {sourceTitle}</Tag>
         {content?.publishedAt && (
-          <span className="text-xs text-text-dim">
+          <span dir="auto" className="text-xs text-text-dim">
             {formatDate(content.publishedAt)}
           </span>
         )}

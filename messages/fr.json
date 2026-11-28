@@ -82,5 +82,26 @@
     "emptyTitle": "Aucun article enregistré",
     "emptyDescription": "Appuyez sur le marque-page d'un article pour le retrouver ici.",
     "remove": "Retirer de la liste de lecture"
+  },
+  "notif": {
+    "errorTitle": "Notifications non activées",
+    "errorDenied": "Les notifications sont bloquées pour Athena dans ce navigateur. Autorisez-les dans les réglages du site (icône à gauche de l'adresse), puis réessayez.",
+    "errorUnsupported": "Ce navigateur ne permet pas de recevoir les notifications d'Athena. Essayez avec Chrome, Firefox ou en installant l'app.",
+    "errorGeneric": "L'activation n'a pas abouti, probablement un souci de connexion. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "close": "Fermer"
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "Ce lien ne mène nulle part : la page a été déplacée ou n'a jamais existé.",
+    "backToFeed": "Retour au fil d'actu",
+    "errorTitle": "Une erreur est survenue",
+    "errorDescription": "Cette page n'a pas pu s'afficher. Vérifiez votre connexion puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "nextContent": {
+    "title": "À lire aussi sur {media}",
+    "titleNoMedia": "À lire aussi",
+    "seeFeed": "Voir tout le fil d'actu"
   }
 }

@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/loi/:numero", destination: "/propositions/:numero" },
+      // L'app native (v2.5.0) partage `/podcast/<id>` (singulier), qui n'existe
+      // pas ici : on sert la page podcast pour les apps déjà installées.
+      { source: "/podcast/:id", destination: "/podcasts/:id" },
       // Reverse-proxy PostHog (Cloud EU) servi depuis notre domaine : le client
       // appelle athena-app.xyz/ingest, on relaie côté serveur. Contourne les
       // ad-blockers ET le blocage *.posthog.com par le filternet iranien.

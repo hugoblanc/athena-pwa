@@ -2,6 +2,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
+import { MarkValueReachedOnClick } from "./mark-value-reached-on-click";
 import type { ShareableContentResponse } from "@/lib/api/types";
 
 export interface SharePreviewProps {
@@ -36,11 +37,7 @@ export function SharePreview({
       <div className="relative aspect-video bg-gradient-to-br from-brand-500/85 to-brand-600/55">
         {data.image?.url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={data.image.url}
-            alt=""
-            className="size-full object-cover"
-          />
+          <img src={data.image.url} alt="" className="size-full object-cover" />
         )}
         {source && (
           <span className="absolute left-3 top-3 rounded-[7px] bg-black/55 px-2.5 py-[5px] text-[11px] font-bold uppercase tracking-[0.05em] text-white backdrop-blur-sm">
@@ -58,23 +55,30 @@ export function SharePreview({
 
       <div className="p-[18px] lg:p-6">
         <Tag orange>{isVideo ? "Vidéo partagée" : "Article partagé"}</Tag>
-        <h1 className="my-2.5 font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[26px]">
+        <h1
+          dir="auto"
+          className="my-2.5 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[26px]"
+        >
           {data.title}
         </h1>
 
         {showActions && (
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <Button
-              render={<Link href={contentHref} />}
-              className="w-full sm:w-auto"
-            >
-              <Play />
-              {cta} dans Athena
-            </Button>
+            <MarkValueReachedOnClick>
+              <Button
+                nativeButton={false}
+                render={<Link href={contentHref} />}
+                className="w-full sm:w-auto"
+              >
+                <Play />
+                {cta} dans Athena
+              </Button>
+            </MarkValueReachedOnClick>
 
             {data.originalUrl && (
               <Button
                 variant="ghost"
+                nativeButton={false}
                 render={
                   <a
                     href={data.originalUrl}

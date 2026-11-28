@@ -100,7 +100,5 @@ export async function postComment(
   });
 }
 
-/** URL publique du dépôt GitHub (issues open-source). */
+/** URL publique du dépôt GitHub (code source). Les idées vivent en base. */
 export const ATHENA_REPO_URL = "https://github.com/hugoblanc/Athena";
-export const ATHENA_REPO_ISSUES_URL =
-  "https://github.com/hugoblanc/Athena/issues";
