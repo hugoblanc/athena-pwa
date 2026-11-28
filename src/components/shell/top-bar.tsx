@@ -1,19 +1,24 @@
 "use client";
 
-import { Bookmark, Search } from "lucide-react";
+import { Bookmark, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { Moon, Sun } from "lucide-react";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
-import { IconButton } from "@/components/ui/button";
 import { trackFeature } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
 import { AccountButton } from "./account-nav";
 import { Brand } from "./brand";
 
-/** Barre supérieure mobile (< lg) : marque + actions. */
+/** Bouton d'action rond de la top-bar (même gabarit pour toutes les actions). */
+const actionClass =
+  "grid size-9 shrink-0 place-items-center rounded-full text-text-dim transition-colors hover:bg-surface-2 hover:text-text [&_svg]:size-[19px]";
+
+/**
+ * Barre supérieure mobile (< lg) : marque + actions. Doit tenir dès 360 px :
+ * actions compactes (36 px, sans cadre) et marque qui ne rétrécit pas.
+ */
 export function TopBar({ className }: { className?: string }) {
   const tc = useTranslations("common");
   const trl = useTranslations("readingList");
@@ -24,19 +29,16 @@ export function TopBar({ className }: { className?: string }) {
         className,
       )}
     >
-      <Brand />
-      <div className="flex items-center gap-2">
+      <Brand className="shrink-0" />
+      <div className="flex min-w-0 items-center gap-1">
         <LocaleSwitcher label={tc("language")} compact />
         <Link
           href="/reading-list"
           aria-label={trl("title")}
-          className="grid size-9 place-items-center rounded-full text-text-dim transition-colors hover:bg-surface-2 hover:text-text"
+          className={actionClass}
         >
-          <Bookmark className="size-[19px]" />
+          <Bookmark />
         </Link>
-        <IconButton aria-label="Rechercher">
-          <Search />
-        </IconButton>
         <ThemeToggle />
         <AccountButton />
       </div>
@@ -53,22 +55,24 @@ export function ThemeToggle() {
   // pour éviter tout hydration mismatch lié au thème résolu.
   if (!mounted) {
     return (
-      <IconButton aria-label="Changer de thème">
+      <button type="button" aria-label="Changer de thème" className={actionClass}>
         <Moon />
-      </IconButton>
+      </button>
     );
   }
 
   const isDark = resolvedTheme === "dark";
   return (
-    <IconButton
+    <button
+      type="button"
       aria-label={isDark ? "Passer en clair" : "Passer en sombre"}
+      className={actionClass}
       onClick={() => {
         trackFeature("theme_toggle");
         setTheme(isDark ? "light" : "dark");
       }}
     >
       {isDark ? <Sun /> : <Moon />}
-    </IconButton>
+    </button>
   );
 }
