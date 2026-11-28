@@ -108,7 +108,8 @@ export function NotifyOptInSheet({
       setPhase("done");
     } catch (err) {
       // Échec déjà tracé (`notif_enable_failed`) par la couche push.
-      const reason = err instanceof PushEnableError ? err.reason : "subscribe_failed";
+      const reason =
+        err instanceof PushEnableError ? err.reason : "subscribe_failed";
       // Fenêtre système fermée sans choix : décision du lecteur, pas une
       // erreur à lui afficher → on re-proposera plus tard.
       if (reason === "dismissed") return close(true);
@@ -172,12 +173,22 @@ export function NotifyOptInSheet({
                     : t("errorGeneric")}
               </Dialog.Description>
               <div className="flex flex-col gap-2">
-                {failure !== "unsupported" && (
-                  <Button variant="primary" onClick={handleEnable} disabled={pending}>
+                {/* Refus ou navigateur incompatible : réessayer échouerait à
+                    l'identique tant que l'utilisateur n'a rien changé. */}
+                {failure !== "unsupported" && failure !== "denied" && (
+                  <Button
+                    variant="primary"
+                    onClick={handleEnable}
+                    disabled={pending}
+                  >
                     {t("retry")}
                   </Button>
                 )}
-                <Button variant="ghost" onClick={() => close(true)} disabled={pending}>
+                <Button
+                  variant="ghost"
+                  onClick={() => close(true)}
+                  disabled={pending}
+                >
                   {t("close")}
                 </Button>
               </div>
@@ -191,7 +202,9 @@ export function NotifyOptInSheet({
                 Vous recevrez une notification aux prochains articles. Vous
                 pourrez vous désabonner à tout moment dans les réglages.
               </Dialog.Description>
-              <Dialog.Close render={<Button variant="primary">Parfait</Button>} />
+              <Dialog.Close
+                render={<Button variant="primary">Parfait</Button>}
+              />
             </>
           ) : phase === "ios-install" ? (
             <>
@@ -203,7 +216,11 @@ export function NotifyOptInSheet({
                 d&apos;accueil — c&apos;est gratuit et ça prend 15 secondes.
               </Dialog.Description>
               <div className="flex flex-col gap-2">
-                <Button nativeButton={false} render={<Link href="/installer" />} variant="primary">
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/installer" />}
+                  variant="primary"
+                >
                   Ajouter à l&apos;écran d&apos;accueil
                 </Button>
                 <Button variant="ghost" onClick={() => close(true)}>
