@@ -7,10 +7,10 @@
  * - **Reverse-proxy** : `api_host: "/ingest"` → les events transitent par notre
  *   domaine (rewrites dans next.config), jamais par *.posthog.com. Indispensable
  *   pour capter l'audience iranienne (filternet) et contourner les ad-blockers.
- * - **Profils** : `person_profiles: "always"`, sinon aucune personne n'existe
- *   (aucun `identify` dans l'app) et les outils Retention / Lifecycle de PostHog
- *   renvoient 0. Le profil reste anonyme (id cookie, pas d'e-mail ni de nom).
- *   `respect_dnt: true`.
+ * - **Vie privée** : `person_profiles: "identified_only"` (events anonymes par
+ *   défaut), `respect_dnt: true`. Passer à "always" débloquerait Retention et
+ *   Lifecycle, mais crée un profil pseudonyme par visiteur : à faire seulement
+ *   avec une politique /privacy et un consentement à jour (décision Hugo).
  * - **Erreurs** : `capture_exceptions` remonte les exceptions non gérées ; les
  *   frontières d'erreur (`app/error.tsx`, `global-error.tsx`) les envoient
  *   explicitement.
@@ -63,8 +63,8 @@ if (token && typeof window !== "undefined" && !isLocalhost) {
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com",
     defaults: "2025-05-24",
 
-    // Profils anonymes pour tous (cohortes / rétention), DNT respecté.
-    person_profiles: "always",
+    // Vie privée : pas de profil tant que /privacy promet « aucun profil ».
+    person_profiles: "identified_only",
     respect_dnt: true,
 
     // Error tracking : exceptions non gérées (window.onerror, rejets).
