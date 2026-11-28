@@ -98,5 +98,10 @@
     "errorTitle": "Something went wrong",
     "errorDescription": "This page couldn't be displayed. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "nextContent": {
+    "title": "More from {media}",
+    "titleNoMedia": "Read next",
+    "seeFeed": "See the whole feed"
   }
 }

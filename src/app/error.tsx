@@ -35,7 +35,11 @@ export default function AppError({
         action={
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Button onClick={() => unstable_retry()}>{t("retry")}</Button>
-            <Button variant="ghost" nativeButton={false} render={<Link href="/" />}>
+            <Button
+              variant="ghost"
+              nativeButton={false}
+              render={<Link href="/" />}
+            >
               {t("backToFeed")}
             </Button>
           </div>

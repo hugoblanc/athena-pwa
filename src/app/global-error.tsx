@@ -40,11 +40,16 @@ export default function GlobalError({
 }) {
   // Cookie lu côté client ; FR au rendu serveur et à l'hydratation (pas de
   // décalage), puis bascule sur la langue du cookie.
-  const locale = useSyncExternalStore(noopSubscribe, cookieLocale, () => "fr" as const);
+  const locale = useSyncExternalStore(
+    noopSubscribe,
+    cookieLocale,
+    () => "fr" as const,
+  );
   const t = COPY[locale];
 
   useEffect(() => {
-    if (posthog.__loaded) posthog.captureException(error, { boundary: "global" });
+    if (posthog.__loaded)
+      posthog.captureException(error, { boundary: "global" });
   }, [error]);
 
   return (

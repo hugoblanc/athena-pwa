@@ -1,13 +1,14 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { ArticleBody } from "@/components/content/article-body";
 import { BookmarkButton } from "@/components/content/bookmark-button";
 import { ContentCommentSection } from "@/components/content/content-comment-section";
 import { ReaderScale } from "@/components/content/reader-scale";
 import { ListenButton } from "@/components/content/listen-button";
 import { ReadingProgressBar } from "@/components/content/reading-progress-bar";
+import { NextContent } from "@/components/next-content/next-content";
 import { NotifyOptInSheet } from "@/components/notif/notify-opt-in-sheet";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -261,6 +262,16 @@ export default async function ContentDetailPage({
           . Soutenez les médias libres en consultant la source originale.
         </footer>
       )}
+
+      {/* Suite de lecture : contenus récents du média, suivi, fil. */}
+      <Suspense fallback={null}>
+        <NextContent
+          mediaKey={content.metaMedia?.key ?? key}
+          mediaTitle={sourceTitle}
+          excludeContentId={content.contentId}
+          from="article"
+        />
+      </Suspense>
 
       {/* Fil de commentaires (communautaire) — lecture publique, écriture gatée. */}
       <ContentCommentSection contentId={content.id} initialComments={initialComments} />

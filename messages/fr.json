@@ -98,5 +98,10 @@
     "errorTitle": "Une erreur est survenue",
     "errorDescription": "Cette page n'a pas pu s'afficher. Vérifiez votre connexion puis réessayez.",
     "retry": "Réessayer"
+  },
+  "nextContent": {
+    "title": "À lire aussi sur {media}",
+    "titleNoMedia": "À lire aussi",
+    "seeFeed": "Voir tout le fil d'actu"
   }
 }

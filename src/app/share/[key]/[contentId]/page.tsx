@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
+import { NextContent } from "@/components/next-content/next-content";
 import { NotifyOptInSheet } from "@/components/notif/notify-opt-in-sheet";
 import { SharePreview } from "@/components/share/share-preview";
 import { ShareFunnel } from "@/components/share/share-funnel";
@@ -104,6 +105,15 @@ export default async function SharePage({ params }: ShareParams) {
         source={data.mediaTitle}
         isVideo={isVideo}
       />
+      {/* Suite : contenus récents du même média, suivi, lien vers le fil. */}
+      <Suspense fallback={null}>
+        <NextContent
+          mediaKey={key}
+          mediaTitle={data.mediaTitle}
+          excludeContentId={contentId}
+          from="share"
+        />
+      </Suspense>
       <ShareFunnel
         refType="content"
         refId={contentId}

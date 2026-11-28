@@ -65,7 +65,7 @@ export function SharePreview({
         {showActions && (
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <Button
-              render={<Link href={contentHref} />}
+              nativeButton={false} render={<Link href={contentHref} />}
               className="w-full sm:w-auto"
             >
               <Play />
@@ -75,7 +75,7 @@ export function SharePreview({
             {data.originalUrl && (
               <Button
                 variant="ghost"
-                render={
+                nativeButton={false} render={
                   <a
                     href={data.originalUrl}
                     target="_blank"

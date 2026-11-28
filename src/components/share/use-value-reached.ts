@@ -7,7 +7,12 @@ const VISIBLE_READ_MS = 8000;
 /** Pas de mesure du temps visible. */
 const TICK_MS = 500;
 /** Interactions qui prouvent qu'un humain est là. */
-const HUMAN_EVENTS = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+const HUMAN_EVENTS = [
+  "scroll",
+  "pointerdown",
+  "keydown",
+  "touchstart",
+] as const;
 
 /**
  * Détecte le moment où un visiteur a réellement « consommé » la valeur d'une

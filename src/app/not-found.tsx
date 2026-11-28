@@ -13,9 +13,11 @@ export default async function NotFound() {
         icon={SearchX}
         title={t("notFoundTitle")}
         description={t("notFoundDescription")}
-        action={<Button nativeButton={false} render={<Link href="/" />}>
+        action={
+          <Button nativeButton={false} render={<Link href="/" />}>
             {t("backToFeed")}
-          </Button>}
+          </Button>
+        }
       />
     </div>
   );

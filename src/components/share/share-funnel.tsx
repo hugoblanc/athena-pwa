@@ -69,7 +69,7 @@ export function ShareFunnel({
             </p>
           </div>
           <Button
-            render={<Link href="/installer" />}
+            nativeButton={false} render={<Link href="/installer" />}
             variant="secondary"
             className="mt-3.5 w-full"
           >

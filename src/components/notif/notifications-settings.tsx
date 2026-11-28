@@ -112,7 +112,7 @@ export function NotificationsSettings() {
             variant="secondary"
             size="sm"
             className="mt-3"
-            render={<Link href="/installer" />}
+            nativeButton={false} render={<Link href="/installer" />}
           >
             Installer Athena
           </Button>

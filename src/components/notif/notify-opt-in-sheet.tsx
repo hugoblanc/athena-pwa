@@ -203,7 +203,7 @@ export function NotifyOptInSheet({
                 d&apos;accueil — c&apos;est gratuit et ça prend 15 secondes.
               </Dialog.Description>
               <div className="flex flex-col gap-2">
-                <Button render={<Link href="/installer" />} variant="primary">
+                <Button nativeButton={false} render={<Link href="/installer" />} variant="primary">
                   Ajouter à l&apos;écran d&apos;accueil
                 </Button>
                 <Button variant="ghost" onClick={() => close(true)}>
