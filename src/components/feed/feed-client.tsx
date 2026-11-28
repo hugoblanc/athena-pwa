@@ -259,15 +259,21 @@ export function FeedClient({
           onRetry={() => setRetryKey((k) => k + 1)}
         />
       ) : isEmpty && hasNext ? (
-        // Tout est masqué mais il reste des pages : on charge la suite.
-        <>
-          <ContentListSkeleton count={2} />
-          <InfiniteSentinel
-            onLoadMore={loadMore}
-            hasNext={hasNext}
-            loading={loadingMore}
-          />
-        </>
+        // Tout est masqué mais il reste des pages : on charge la suite. En
+        // cas d'échec, carte d'erreur et réessai manuel (sinon la sentinelle,
+        // toujours visible, relancerait en boucle).
+        error === "more" ? (
+          <ErrorCard message={t("errorMore")} onRetry={loadMore} />
+        ) : (
+          <>
+            <ContentListSkeleton count={2} />
+            <InfiniteSentinel
+              onLoadMore={loadMore}
+              hasNext={hasNext}
+              loading={loadingMore}
+            />
+          </>
+        )
       ) : allDismissed ? (
         <EmptyState
           icon={EyeOff}
@@ -353,11 +359,15 @@ export function FeedClient({
             </div>
           )}
 
-          <InfiniteSentinel
-            onLoadMore={loadMore}
-            hasNext={hasNext}
-            loading={loadingMore}
-          />
+          {/* Après un échec, seul le bouton Réessayer de la carte relance :
+              la sentinelle visible relancerait sinon en boucle. */}
+          {error !== "more" && (
+            <InfiniteSentinel
+              onLoadMore={loadMore}
+              hasNext={hasNext}
+              loading={loadingMore}
+            />
+          )}
         </>
       )}
 
