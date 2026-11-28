@@ -152,7 +152,7 @@ export async function subscribeToPush(): Promise<PushSubscription> {
 
 /** Désabonne l'appareil (local + serveur). */
 export async function unsubscribeFromPush(): Promise<void> {
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await serviceWorkerReady();
   const sub = await reg.pushManager.getSubscription();
   if (!sub) return;
   await pushPost("/push/unsubscribe", { endpoint: sub.endpoint });
@@ -162,7 +162,9 @@ export async function unsubscribeFromPush(): Promise<void> {
 
 export async function currentPushSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null;
-  const reg = await navigator.serviceWorker.ready;
+  // Borné : sans service worker enregistré, `ready` ne résout jamais et
+  // l'interrupteur des réglages resterait désactivé indéfiniment.
+  const reg = await serviceWorkerReady();
   return reg.pushManager.getSubscription();
 }
 
