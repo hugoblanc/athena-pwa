@@ -90,5 +90,13 @@
     "errorGeneric": "Enabling didn't go through, probably a connection issue. Please try again in a moment.",
     "retry": "Try again",
     "close": "Close"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "This link leads nowhere: the page was moved or never existed.",
+    "backToFeed": "Back to Feed",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "This page couldn't be displayed. Check your connection and try again.",
+    "retry": "Try again"
   }
 }

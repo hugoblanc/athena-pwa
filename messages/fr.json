@@ -90,5 +90,13 @@
     "errorGeneric": "L'activation n'a pas abouti, probablement un souci de connexion. Réessayez dans un instant.",
     "retry": "Réessayer",
     "close": "Fermer"
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "Ce lien ne mène nulle part : la page a été déplacée ou n'a jamais existé.",
+    "backToFeed": "Retour au fil d'actu",
+    "errorTitle": "Une erreur est survenue",
+    "errorDescription": "Cette page n'a pas pu s'afficher. Vérifiez votre connexion puis réessayez.",
+    "retry": "Réessayer"
   }
 }
