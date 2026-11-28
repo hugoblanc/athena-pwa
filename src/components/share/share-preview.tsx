@@ -55,7 +55,10 @@ export function SharePreview({
 
       <div className="p-[18px] lg:p-6">
         <Tag orange>{isVideo ? "Vidéo partagée" : "Article partagé"}</Tag>
-        <h1 className="my-2.5 font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[26px]">
+        <h1
+          dir="auto"
+          className="my-2.5 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[26px]"
+        >
           {data.title}
         </h1>
 

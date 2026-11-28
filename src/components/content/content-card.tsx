@@ -58,23 +58,24 @@ export function ContentCard({
 
         <div className="min-w-0 flex-1">
           <Tag>{data.tag}</Tag>
-          <h3 className="mt-[7px] mb-1.5 line-clamp-2 font-display text-[15.5px] font-bold leading-tight tracking-[-0.01em]">
+          <h3
+            dir="auto"
+            className="mt-[7px] mb-1.5 line-clamp-2 rtl:text-right font-display text-[15.5px] font-bold leading-tight tracking-[-0.01em]"
+          >
             {data.title}
           </h3>
           <div className="flex flex-wrap items-center gap-x-2 text-xs text-text-dim">
-            <span>{data.meta}</span>
+            <span dir="auto">{data.meta}</span>
             {!data.isVideo && data.readingTime && (
               <span className="flex items-center gap-1">
                 <Clock className="size-3" aria-hidden />
-                {data.readingTime}
+                <span dir="auto">{data.readingTime}</span>
               </span>
             )}
           </div>
         </div>
       </Link>
-      {actions && (
-        <div className="absolute top-2 right-2 z-10">{actions}</div>
-      )}
+      {actions && <div className="absolute top-2 end-2 z-10">{actions}</div>}
     </div>
   );
 }
@@ -119,7 +120,11 @@ export function HeroCard({
       >
         <div className="relative h-[184px] bg-gradient-to-br from-brand-500/85 to-brand-600/55 lg:h-[340px]">
           {data.image && (
-            <Thumbnail src={data.image} hiRes className="size-full object-cover" />
+            <Thumbnail
+              src={data.image}
+              hiRes
+              className="size-full object-cover"
+            />
           )}
           <span className="absolute bottom-3 left-3 rounded-[7px] bg-black/55 px-2.5 py-[5px] text-[11px] font-bold uppercase tracking-[0.05em] text-white backdrop-blur-sm">
             {data.source}
@@ -129,24 +134,27 @@ export function HeroCard({
           <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-tag-text-orange">
             {data.kicker}
           </div>
-          <h2 className="my-2 font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em]">
+          <h2
+            dir="auto"
+            className="my-2 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em]"
+          >
             {data.title}
           </h2>
-          <p className="text-sm text-text-dim">{data.excerpt}</p>
+          <p dir="auto" className="text-sm text-text-dim rtl:text-right">
+            {data.excerpt}
+          </p>
           <div className="mt-3.5 flex flex-wrap items-center gap-x-2 text-xs text-text-dim">
-            <span>{data.meta}</span>
+            <span dir="auto">{data.meta}</span>
             {!data.isVideo && data.readingTime && (
               <span className="flex items-center gap-1">
                 <Clock className="size-3" aria-hidden />
-                {data.readingTime}
+                <span dir="auto">{data.readingTime}</span>
               </span>
             )}
           </div>
         </div>
       </Link>
-      {actions && (
-        <div className="absolute top-2 right-2 z-10">{actions}</div>
-      )}
+      {actions && <div className="absolute top-2 end-2 z-10">{actions}</div>}
     </div>
   );
 }
