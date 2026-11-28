@@ -78,15 +78,8 @@ export default function PrivacyPage() {
       <p>
         Conformément au RGPD, vous disposez d&apos;un droit d&apos;accès, de
         rectification et de suppression de vos données. Pour exercer ces droits,
-        contactez l&apos;équipe via le{" "}
-        <a
-          href="https://github.com/hugoblanc/Athena/issues"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          dépôt GitHub du projet
-        </a>
-        .
+        contactez l&apos;équipe par e-mail depuis la{" "}
+        <Link href="/contact">page contact</Link>.
       </p>
 
       <h2 id="contact">Contact</h2>
