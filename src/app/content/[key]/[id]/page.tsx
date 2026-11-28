@@ -149,7 +149,9 @@ export default async function ContentDetailPage({
       <header className="mb-5">
         <Tag orange>{kicker}</Tag>
 
-        <h1 className="mt-3 font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]">
+        <h1
+          dir="auto"
+          className="mt-3 rtl:text-right font-display text-[22px] font-extrabold leading-[1.18] tracking-[-0.015em] lg:text-[28px] lg:tracking-[-0.02em]">
           {content.title}
         </h1>
 
@@ -166,7 +168,7 @@ export default async function ContentDetailPage({
           {content.publishedAt && (
             <>
               <span aria-hidden>·</span>
-              <time dateTime={content.publishedAt}>
+              <time dir="auto" dateTime={content.publishedAt}>
                 {formatDate(content.publishedAt)}
               </time>
             </>
@@ -174,7 +176,7 @@ export default async function ContentDetailPage({
           {minutes && (
             <>
               <span aria-hidden>·</span>
-              <span>{minutes}</span>
+              <span dir="auto">{minutes}</span>
             </>
           )}
         </div>

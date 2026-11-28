@@ -64,7 +64,7 @@ export default async function RoadmapIssuePage({
         href="/roadmap"
         className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-text-dim transition-colors hover:text-text"
       >
-        <ArrowLeft className="size-4" aria-hidden />
+        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         Roadmap
       </Link>
 

@@ -27,7 +27,7 @@ export function LawProposalHeader({
           href="/propositions"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-dim transition-colors hover:text-text"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           Propositions
         </Link>
         <ShareButton
