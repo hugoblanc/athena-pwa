@@ -57,10 +57,18 @@ export function ContentCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <Tag>{data.tag}</Tag>
+          {/* Réserve la place du bouton d'action (marque-page, coin haut) :
+              sinon il recouvre la fin du nom de média sur petit écran. */}
+          <div className={cn(actions && "pe-8")}>
+            <Tag>{data.tag}</Tag>
+          </div>
+          {/* Titre (toujours en français) en LTR explicite et aligné au
+              début LTR, même en interface RTL : Chrome n'affiche pas l'ellipse
+              du line-clamp sur un texte aligné à droite. */}
           <h3
-            dir="auto"
-            className="mt-[7px] mb-1.5 line-clamp-2 rtl:text-right font-display text-[15.5px] font-bold leading-tight tracking-[-0.01em]"
+            lang="fr"
+            dir="ltr"
+            className="mt-[7px] mb-1.5 line-clamp-2 font-display text-[15.5px] font-bold leading-tight tracking-[-0.01em]"
           >
             {data.title}
           </h3>
