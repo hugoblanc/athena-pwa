@@ -186,7 +186,7 @@ export default function EvolutionPage() {
           render={
             <Link href="/">
               Ouvrir Athena maintenant
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 rtl:-scale-x-100" />
             </Link>
           }
         />

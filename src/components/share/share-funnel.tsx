@@ -73,7 +73,7 @@ export function ShareFunnel({
             className="mt-3.5 w-full"
           >
             Installer Athena
-            <ArrowRight />
+            <ArrowRight className="rtl:-scale-x-100" />
           </Button>
         </div>
       )}
