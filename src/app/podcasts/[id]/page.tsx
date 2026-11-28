@@ -32,9 +32,9 @@ export async function generateMetadata({
   const { id } = await params;
   try {
     const podcast = await getPodcast(id);
-    return { title: `${podcast.content?.title ?? "Podcast"} — Athena` };
+    return { title: podcast.content?.title ?? "Podcast" };
   } catch {
-    return { title: "Podcast — Athena" };
+    return { title: "Podcast" };
   }
 }
 

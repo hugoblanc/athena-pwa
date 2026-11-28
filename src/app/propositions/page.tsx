@@ -12,7 +12,7 @@ import type { UnifiedPage } from "@/lib/api/pagination";
 import type { LawProposalSummary } from "@/lib/api/types";
 
 export const metadata: Metadata = {
-  title: "Propositions de loi — Athena",
+  title: "Propositions de loi",
   description:
     "Parcourez et filtrez les propositions de loi déposées à l'Assemblée nationale, avec repérage politique et résumés simplifiés par IA.",
 };

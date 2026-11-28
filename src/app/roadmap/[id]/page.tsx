@@ -33,7 +33,7 @@ export async function generateMetadata({
       description: issue.body?.slice(0, 160) ?? undefined,
     };
   } catch {
-    return { title: "Roadmap — Athena" };
+    return { title: "Roadmap" };
   }
 }
 

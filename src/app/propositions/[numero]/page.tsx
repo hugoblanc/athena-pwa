@@ -57,7 +57,7 @@ export async function generateMetadata({
       },
     };
   } catch {
-    return { title: "Proposition de loi — Athena" };
+    return { title: "Proposition de loi" };
   }
 }
 
